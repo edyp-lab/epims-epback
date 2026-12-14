@@ -33,6 +33,7 @@ import java.util.ResourceBundle;
 import fr.edyp.epims.json.*;
 import fr.edyp.epims.json.AcquisitionFileDescriptorJson;
 import fr.edyp.epims.json.AcquisitionFileMessageJson;
+import fr.edyp.epims.json.AcquisitionProcessQueueMessageJson;
 import fr.edyp.epims.transfer.preferences.EPBackPreferences;
 import fr.edyp.epims.transfer.preferences.PreferencesKeys;
 import fr.edyp.epims.transfer.task.AcquisitionServices;
@@ -56,7 +57,7 @@ public class WSSystemDataProvider implements IEPSystemDataProvider {
 	private static final Logger logger = LoggerFactory.getLogger(WSSystemDataProvider.class);
 
 	private String ePimsRootPath;
-	private Boolean isRootLocal;
+	private final Boolean isRootLocal;
 
 	/**
 	 * Map used in function getDestinationDir, to reduce the number of
@@ -169,6 +170,11 @@ public class WSSystemDataProvider implements IEPSystemDataProvider {
 	 * java.lang.String)
 	 */
 	public void createAcquisitionAndFilesFor(Analysis a, String instrumentName) throws BackupException {
+		createAcquisitionAndFilesFor(a, instrumentName, null);
+	}
+
+	@Override
+	public void createAcquisitionAndFilesFor(Analysis a, String instrumentName, String processName) throws BackupException {
 		SampleJson splDesc = null;
 		if (a.getType() == Analysis.AnalysisType.RESEARCH) {
 			splDesc = AcquisitionServices.getSampleJson(a.getSample());
@@ -199,7 +205,22 @@ public class WSSystemDataProvider implements IEPSystemDataProvider {
 		acqFileMessage.setAcquisitionFileDescriptor(acqFileDesc);
 		acqFileMessage.setSampleDescriptor(splDesc);
 
-		boolean success = AcquisitionServices.createAcquisition(acqFileMessage);
+		boolean success;
+		if (processName == null || processName.isBlank()) {
+			success = AcquisitionServices.createAcquisition(acqFileMessage);
+		} else {
+			String resolvedProcessName = processName.trim();
+			if ("STUDY".equalsIgnoreCase(resolvedProcessName)) {
+				if (a.getSample() == null || a.getSample().isBlank()) {
+					throw new BackupException("Unable to resolve STUDY for process without an analysis sample");
+				}
+				resolvedProcessName = getStudyNameFor(a.getSample());
+				if (resolvedProcessName == null || resolvedProcessName.isBlank()) {
+					throw new BackupException("Unable to resolve STUDY for process for analysis sample ");
+				}
+			}
+			success = AcquisitionServices.createAcquisition(new AcquisitionProcessQueueMessageJson(acqFileMessage, resolvedProcessName));
+		}
 		if (!success ) {
 			logger.debug("Error saving Acquisition");
 			throw new BackupException("Error saving Acquisition");
@@ -212,7 +233,7 @@ public class WSSystemDataProvider implements IEPSystemDataProvider {
 	 * instrumentDescriptor!
 	 *
 	 * @return : AcquisitionFileDescriptor
-	 * @param : Analysis on which the AcquisitionFileDescriptor will be created
+	 * @param analysis: Analysis on which the AcquisitionFileDescriptor will be created
 	 */
 	private AcquisitionFileDescriptorJson createAcquisitionFileDescriptor(Analysis analysis) {
 		// Acquisition and associated file descriptions

@@ -17,6 +17,7 @@
 package fr.edyp.epims.transfer.task;
 
 import fr.edyp.epims.json.AcquisitionFileMessageJson;
+import fr.edyp.epims.json.AcquisitionProcessQueueMessageJson;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
@@ -33,7 +34,7 @@ public class CreateAcquisitionTask extends AbstractAuthenticateDatabaseTask {
 
     public CreateAcquisitionTask(AcquisitionFileMessageJson acqFileMessage) {
 
-        URL = getServerURL() + "/api/createacquisition";
+        URL = getServerURL() + (acqFileMessage instanceof AcquisitionProcessQueueMessageJson ? "/api/createprocessacquisition" : "/api/createacquisition");
 
         m_acqFileMessage = acqFileMessage;
 

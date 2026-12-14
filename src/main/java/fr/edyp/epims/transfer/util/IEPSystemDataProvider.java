@@ -92,6 +92,10 @@ public interface IEPSystemDataProvider {
 	 */
   void createAcquisitionAndFilesFor(Analysis a, String instrumentName) throws BackupException;
 
+	default void createAcquisitionAndFilesFor(Analysis a, String instrumentName, String processName) throws BackupException {
+		createAcquisitionAndFilesFor(a, instrumentName);
+	}
+
 	/**
 	 * Get analysis associated file destination directory in ePims. The file path is defined on ePims
 	 * using the Pims Root Path, an absolute path is used.

@@ -42,9 +42,15 @@ public class AnalysisOperationMgr {
    private static final ResourceBundle RSCS = ResourceBundle.getBundle("fr.edyp.epims.transfer.gui.Resources", Locale.getDefault());
       
    private final BackupParameters parameters;
+   private final String processName;
    
    public AnalysisOperationMgr(BackupParameters params) {
-      parameters = params;   
+      this(params, null);
+   }
+
+   public AnalysisOperationMgr(BackupParameters params, String processName) {
+      parameters = params;
+      this.processName = processName;
    }
    
    public void transfer(Analysis a)throws BackupException {
@@ -113,7 +119,7 @@ public class AnalysisOperationMgr {
     logger.debug(" createPimsObjects {}", a.getName());
     
   	String spectroName = parameters.getInstrumentName();  	   
-  	parameters.getEPimsDataProvider().createAcquisitionAndFilesFor(a, spectroName);
+  	parameters.getEPimsDataProvider().createAcquisitionAndFilesFor(a, spectroName, processName);
   }
      
    

@@ -38,14 +38,7 @@ public class AcquisitionServices {
 
         SampleForNameTask task = new SampleForNameTask(sampleName);
         if (!task.fetchData()) {
-            SwingUtilities.invokeLater(new Runnable() {
-
-                @Override
-                public void run() {
-                    JOptionPane.showMessageDialog(null, "Server Error", "SampleForNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE);
-                }
-            });
-
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, "Server Error", "SampleForNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE));
             return null;
         }
 
@@ -57,14 +50,7 @@ public class AcquisitionServices {
     public static StudyPathJson getStudyPathJson(String sampleName) {
         StudyForSampleNameTask task = new StudyForSampleNameTask(sampleName);
         if (!task.fetchData()) {
-            SwingUtilities.invokeLater(new Runnable() {
-
-                @Override
-                public void run() {
-                    JOptionPane.showMessageDialog(null, "Server Error", "StudyForSampleNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE);
-                }
-            });
-
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, "Server Error", "StudyForSampleNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE));
             return null;
         }
 
@@ -74,14 +60,7 @@ public class AcquisitionServices {
     public static InstrumentJson getInstrumentJson(String instrumentName) {
         InstrumentForNameTask task = new InstrumentForNameTask(instrumentName);
         if (!task.fetchData()) {
-            SwingUtilities.invokeLater(new Runnable() {
-
-                @Override
-                public void run() {
-                    JOptionPane.showMessageDialog(null, "Server Error", "InstrumentForNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE);
-                }
-            });
-
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, "Server Error", "InstrumentForNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE));
             return null;
         }
 
@@ -91,14 +70,7 @@ public class AcquisitionServices {
     public static ProtocolApplicationJson getAcquisitionsDescriptors(String acqName, String instrumentName) throws Exception {
         ProtocolApplicationForNameTask task = new ProtocolApplicationForNameTask(acqName, instrumentName);
         if (!task.fetchData()) {
-            SwingUtilities.invokeLater(new Runnable() {
-
-                @Override
-                public void run() {
-                    JOptionPane.showMessageDialog(null, "Server Error", "ProtocolApplicationForNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE);
-                }
-            });
-
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, "Server Error", "ProtocolApplicationForNameTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE));
             return null;
         }
 
@@ -112,50 +84,45 @@ public class AcquisitionServices {
         }
 
         return null;
-
     }
 
     public static String getAcquisitionDestinationPath(AcquisitionFileMessageJson acqContext) {
         AcquisitionDestinationPathTask task = new AcquisitionDestinationPathTask(acqContext);
         if (!task.fetchData()) {
-            SwingUtilities.invokeLater(new Runnable() {
-
-                @Override
-                public void run() {
-                    // this problem can happen
-                    //JOptionPane.showMessageDialog(null, "Server Error", "AcquisitionDestinationPathTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE);
-                    logger.warn("AcquisitionDestinationPathTask : path not found");
-                }
+            SwingUtilities.invokeLater(() -> {
+                // this problem can happen
+                //JOptionPane.showMessageDialog(null, "Server Error", "AcquisitionDestinationPathTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE);
+                logger.warn("AcquisitionDestinationPathTask : path not found");
             });
 
             return null;
         }
 
       return task.getResult();
-
     }
 
     public static boolean createAcquisition(AcquisitionFileMessageJson acqFileMessage) {
+        return createAcquisitionTask(acqFileMessage);
+    }
+
+    public static boolean createAcquisition(AcquisitionProcessQueueMessageJson acqFileMessage) {
+        return createAcquisitionTask(acqFileMessage);
+    }
+
+	  private static boolean createAcquisitionTask(AcquisitionFileMessageJson acqFileMessage) {
         if(! acqMsgValidation(acqFileMessage)) {
             return false;
         }
 
         CreateAcquisitionTask task = new CreateAcquisitionTask(acqFileMessage);
         if (!task.fetchData()) {
-            SwingUtilities.invokeLater(new Runnable() {
-
-                @Override
-                public void run() {
-                    JOptionPane.showMessageDialog(null, "Server Error", "CreateAcquisitionTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE);
-                }
-            });
-
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, "Server Error", "CreateAcquisitionTask: " + task.getTaskError(), JOptionPane.ERROR_MESSAGE));
             return false;
         }
 
         return true;
-
     }
+
     private static boolean acqMsgValidation(AcquisitionFileMessageJson acqMsg){
         ProtocolApplicationJson protocolApplicationJson = acqMsg.getAcquisitionFileDescriptor().getAcquisition();
         AcquisitionJson acquisition = protocolApplicationJson.getAcquisitionJson();

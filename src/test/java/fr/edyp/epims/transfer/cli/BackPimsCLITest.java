@@ -45,6 +45,8 @@ public class BackPimsCLITest extends TestCase {
 	public void testParseAnalysisParam() throws Exception {
 		assertEquals("MyAnalysis.raw", BackPimsCLI.parseAnalysisParam(new String[]{"-f", "MyAnalysis.raw"}));
 		assertEquals("C:/path/MyAnalysis.raw", BackPimsCLI.parseAnalysisParam(new String[]{"-f", "C:/path/MyAnalysis.raw"}));
+		assertEquals("ProcessA", BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-process", "ProcessA"}).getProcessName());
+		assertEquals("STUDY", BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-p", "STUDY"}).getProcessName());
 
 		try {
 			BackPimsCLI.parseAnalysisParam(new String[]{"MyAnalysis"});
@@ -155,6 +157,15 @@ public class BackPimsCLITest extends TestCase {
 		boolean transferred = BackPimsCLI.transferAnalysis(tempFile.getAbsolutePath(), params);
 		assertTrue("Transfer should succeed when analysis is OK and not already existing", transferred);
 		assertTrue("Transfer manager copyOnly should be called", testDataProvider.transferCalled);
+	}
+
+	public void testTransferAnalysisPassesProcessName() throws Exception {
+		TestAnalysis mockAnalysis = new TestAnalysis("Sample_01", Analysis.ANALYSIS_OK_MASK, tempFile);
+		TestDataProvider testDataProvider = new TestDataProvider(mockAnalysis, Analysis.ANALYSIS_OK_MASK, "C:/epims_dest/Sample_01");
+		BackupParameters params = createTestParameters(mockAnalysis, testDataProvider);
+
+		assertTrue(BackPimsCLI.transferAnalysis(tempFile.getAbsolutePath(), params, "ProcessA"));
+		assertEquals("ProcessA", testDataProvider.processName);
 	}
 
 	public void testTransferAnalysisAlreadyExists() throws Exception {
@@ -359,6 +370,7 @@ public class BackPimsCLITest extends TestCase {
 		private final int statusToReturn;
 		private final String destToReturn;
 		public boolean transferCalled = false;
+		public String processName;
 
 		public TestDataProvider(Analysis analysis, int statusToReturn, String destToReturn) {
 			this.analysis = analysis;
@@ -403,6 +415,11 @@ public class BackPimsCLITest extends TestCase {
 
 		@Override
 		public void createAcquisitionAndFilesFor(Analysis a, String instrumentName) throws BackupException {
+		}
+
+		@Override
+		public void createAcquisitionAndFilesFor(Analysis a, String instrumentName, String processName) throws BackupException {
+			this.processName = processName;
 		}
 
 		@Override

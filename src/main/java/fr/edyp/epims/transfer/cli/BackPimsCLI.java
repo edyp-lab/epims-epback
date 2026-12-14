@@ -38,7 +38,8 @@ public class BackPimsCLI {
 	}
 
 	public static boolean execute(String[] args) throws Exception {
-		String analysisParam = parseAnalysisParam(args);
+		BackPimsArgs cliArgs = parseArgs(args);
+		String analysisParam = cliArgs.getFilename();
 		logger.info("Exécution en mode CLI pour le transfert de l'analyse: {}", analysisParam);
 
 		Map<String, InstrumentConfiguration> instrumentsConfig = InstrumentConfiguration.readInstrumentsXMLConfiguration();
@@ -55,7 +56,7 @@ public class BackPimsCLI {
 			throw new BackupException("Échec de connexion au serveur ePims: " + task.getTaskError());
 		}
 
-		return transferAnalysis(analysisParam, parameters);
+		return transferAnalysis(analysisParam, parameters, cliArgs.getProcessName());
 	}
 
 	public static InstrumentConfiguration validateSingleInstrumentConfig(Map<String, InstrumentConfiguration> instrumentsConfig) throws BackupException {
@@ -69,6 +70,10 @@ public class BackPimsCLI {
 	}
 
 	public static String parseAnalysisParam(String[] args) throws BackupException {
+		return parseArgs(args).getFilename();
+	}
+
+	public static BackPimsArgs parseArgs(String[] args) throws BackupException {
 		if (args == null || args.length == 0) {
 			throw new BackupException("Aucune analyse spécifiée en paramètre. Utilisez l'option -f \"filename\".");
 		}
@@ -82,10 +87,18 @@ public class BackPimsCLI {
 		if (cliArgs.getFilename() == null || cliArgs.getFilename().trim().isEmpty()) {
 			throw new BackupException("Le nom de fichier d'analyse (-f) ne peut pas être vide.");
 		}
-		return cliArgs.getFilename().trim();
+		cliArgs.setFilename(cliArgs.getFilename().trim());
+		if (cliArgs.getProcessName() != null) {
+			cliArgs.setProcessName(cliArgs.getProcessName().trim());
+		}
+		return cliArgs;
 	}
 
 	public static boolean transferAnalysis(String analysisParam, BackupParameters parameters) throws BackupException {
+		return transferAnalysis(analysisParam, parameters, null);
+	}
+
+	public static boolean transferAnalysis(String analysisParam, BackupParameters parameters, String processName) throws BackupException {
 		Analysis targetAnalysis = findAnalysis(analysisParam, parameters);
 		if (targetAnalysis == null) {
 			throw new BackupException("Analyse non trouvée pour le paramètre: " + analysisParam);
@@ -110,7 +123,7 @@ public class BackPimsCLI {
 		}
 
 		logger.info("Démarrage du transfert de l'analyse '{}' vers '{}'...", targetAnalysis.getName(), dest);
-		AnalysisOperationMgr operationMgr = new AnalysisOperationMgr(parameters);
+		AnalysisOperationMgr operationMgr = new AnalysisOperationMgr(parameters, processName);
 		operationMgr.transfer(targetAnalysis);
 		logger.info("Transfert terminé avec succès pour l'analyse '{}'.", targetAnalysis.getName());
 
