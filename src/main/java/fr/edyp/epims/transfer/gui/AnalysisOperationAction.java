@@ -119,7 +119,7 @@ public class AnalysisOperationAction extends AbstractAction {
             for (int i = 0; i < analysis.length; i++) {
               int finalI = i;
               try {
-                operationMgr.transfer(analysis[i]);
+                operationMgr.transfer(analysis[i], backup.getProcessName(analysis[i]));
                 publish(analysis[i]);
               } catch (BackupException be) {
                 logger.debug(" Exception occurred {}", be.getMessage());

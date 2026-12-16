@@ -3,11 +3,15 @@ package fr.edyp.epims.transfer.cli;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import fr.edyp.epims.transfer.model.AbstractAnalysis;
 import fr.edyp.epims.transfer.model.Analysis;
+import fr.edyp.epims.transfer.model.AnalysisOperationMgr;
 import fr.edyp.epims.transfer.model.BackupException;
 import fr.edyp.epims.transfer.model.BackupParameters;
 import fr.edyp.epims.transfer.model.DataFormat;
@@ -166,6 +170,18 @@ public class BackPimsCLITest extends TestCase {
 
 		assertTrue(BackPimsCLI.transferAnalysis(tempFile.getAbsolutePath(), params, "ProcessA"));
 		assertEquals("ProcessA", testDataProvider.processName);
+	}
+
+	public void testTransferUsesProcessNameForEachTransfer() throws Exception {
+		TestAnalysis mockAnalysis = new TestAnalysis("Sample_01", Analysis.ANALYSIS_OK_MASK, tempFile);
+		TestDataProvider testDataProvider = new TestDataProvider(mockAnalysis, Analysis.ANALYSIS_OK_MASK, "C:/epims_dest/Sample_01");
+		BackupParameters params = createTestParameters(mockAnalysis, testDataProvider);
+		AnalysisOperationMgr operationMgr = new AnalysisOperationMgr(params);
+
+		operationMgr.transfer(mockAnalysis, "ProcessA");
+		operationMgr.transfer(mockAnalysis, "ProcessB");
+
+		assertEquals(Arrays.asList("ProcessA", "ProcessB"), testDataProvider.processNames);
 	}
 
 	public void testTransferAnalysisAlreadyExists() throws Exception {
@@ -371,6 +387,7 @@ public class BackPimsCLITest extends TestCase {
 		private final String destToReturn;
 		public boolean transferCalled = false;
 		public String processName;
+		public List<String> processNames = new ArrayList<>();
 
 		public TestDataProvider(Analysis analysis, int statusToReturn, String destToReturn) {
 			this.analysis = analysis;
@@ -420,6 +437,7 @@ public class BackPimsCLITest extends TestCase {
 		@Override
 		public void createAcquisitionAndFilesFor(Analysis a, String instrumentName, String processName) throws BackupException {
 			this.processName = processName;
+			processNames.add(processName);
 		}
 
 		@Override

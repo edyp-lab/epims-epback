@@ -123,8 +123,8 @@ public class BackPimsCLI {
 		}
 
 		logger.info("Démarrage du transfert de l'analyse '{}' vers '{}'...", targetAnalysis.getName(), dest);
-		AnalysisOperationMgr operationMgr = new AnalysisOperationMgr(parameters, processName);
-		operationMgr.transfer(targetAnalysis);
+		AnalysisOperationMgr operationMgr = new AnalysisOperationMgr(parameters);
+		operationMgr.transfer(targetAnalysis, processName);
 		logger.info("Transfert terminé avec succès pour l'analyse '{}'.", targetAnalysis.getName());
 
 		try {

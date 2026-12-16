@@ -38,6 +38,11 @@ public interface Backup {
     * @return
     */
    public Analysis[] getAnalysisToBackup();
+
+   /**
+    * Return the optional process name entered for the given analysis.
+    */
+   public String getProcessName(Analysis analysis);
    
    /**
     * This method should be called before a transfer is started

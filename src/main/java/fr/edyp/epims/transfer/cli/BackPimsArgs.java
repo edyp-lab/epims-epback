@@ -7,7 +7,7 @@ public class BackPimsArgs {
 	@Parameter(names = "-f", description = "Chemin absolu ou relatif vers le fichier de l'analyse", required = true)
 	private String filename;
 
-	@Parameter(names = {"-process", "-p"}, description = "Nom du processus à associer à l'acquisition. Entrer STUDY pour appliquer le processus par défaut pour l'étude")
+	@Parameter(names = {"-process", "-p"}, description = "Nom du processus à associer à l'acquisition. Entrer STUDY_PROCESS pour appliquer le processus par défaut pour l'étude")
 	private String processName;
 
 	public String getFilename() {

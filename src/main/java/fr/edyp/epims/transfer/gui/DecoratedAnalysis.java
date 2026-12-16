@@ -23,11 +23,16 @@ import java.util.Date;
 import fr.edyp.epims.transfer.model.Analysis;
 import fr.edyp.epims.transfer.model.DataFormat;
 
+/**
+ * Used in AnalysisTableModel for associated information
+ */
 public class DecoratedAnalysis implements Analysis {
-	
+
+  public static final String STUDY_PROCESS = "STUDY_PROCESS";
 	private final Analysis analysis;
 	private Boolean isSelected;
 	private String displayedDestinationPath;
+	private String processName;
 	private int row;
 	
 
@@ -66,6 +71,14 @@ public class DecoratedAnalysis implements Analysis {
 
 	public void setDisplayedDestinationPath(String displayedDestinationPath) {
 		this.displayedDestinationPath = displayedDestinationPath;
+	}
+
+	public String getProcessName() {
+		return processName;
+	}
+
+	public void setProcessName(String processName) {
+		this.processName = processName;
 	}
 
 

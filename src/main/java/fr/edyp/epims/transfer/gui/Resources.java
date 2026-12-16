@@ -85,6 +85,7 @@ public class Resources extends ListResourceBundle {
       {"analysis.table.status.label","Etat"},
       {"analysis.table.size.label","Taille (Mo)"},
       {"analysis.table.duration.label","Durée (min)"},
+      {"analysis.table.process.name.label", "Nom du processus"},
       {"analysis.status.NOK.foreground",Color.red},
       {"analysis.status.OK.foreground",UIManager.getLookAndFeelDefaults().getColor("Label.foreground")},
       {"analysis.unselectable.foreground", Color.GRAY},

@@ -25,8 +25,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.concurrent.BlockingDeque;
@@ -63,7 +65,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 	private static final ResourceBundle RSCS = ResourceBundle.getBundle("fr.edyp.epims.transfer.gui.Resources", Locale.getDefault());
 
 	// Nbr of column before dataformat specific properties columns
-	private final static int COLUMN_COUNT = 9;
+	private final static int COLUMN_COUNT = 10;
 
 	// Column indexes for generic properties :
 	// !!! WARNING: If order is change, Change case in switch !!!!!
@@ -76,6 +78,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 	private final static int DATE_COLUMN = 6;
 	private final static int SIZE_COLUMN = 7;
 	private final static int DURATION_COLUMN = 8;
+	private final static int PROCESS_NAME_COLUMN = 9;
 
 	private int displayedAnalysisMask;
 	protected final static int DISPLAY_SAVED_ANALYSIS_MASK = 1; // 01
@@ -83,6 +86,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 
 	private DecoratedAnalysis[] analyses;
 	private DecoratedAnalysis[] displayedAnalyses;
+	private final Map<Analysis, DecoratedAnalysis> decoratedAnalyses = new IdentityHashMap<>();
 	
 	private final BackupParameters parameters;
 	private final EPimsDataRefresher refresher;
@@ -160,6 +164,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 		analyses = new DecoratedAnalysis[a.length];
 		for (int i = 0; i < a.length; i++) {
 			analyses[i] = new DecoratedAnalysis(a[i], i);
+			decoratedAnalyses.put(a[i], analyses[i]);
 			analyses[i].setSelected(Boolean.FALSE);
 			if ((analyses[i].getDestination() == null)
 					|| (analyses[i].getStatus() & Analysis.ANALYSIS_EXIST_MASK) != Analysis.ANALYSIS_EXIST_MASK) {
@@ -217,6 +222,8 @@ public class AnalysisTableModel extends AbstractTableModel {
 				d.setRow(i);
 				analyses[i] = d;
 				i++;
+			} else {
+				decoratedAnalyses.remove(d.getAnalysis());
 			}
 		}
 		buildDisplayedAnalysesArray();
@@ -231,6 +238,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 		System.arraycopy(analyses, 0, newAnalyses, 0, previousRowCount);
 		for (int i = 0; i < a.length; i++) {
 			newAnalyses[previousRowCount + i] = new DecoratedAnalysis(a[i], previousRowCount + i);
+			decoratedAnalyses.put(a[i], newAnalyses[previousRowCount + i]);
 			newAnalyses[previousRowCount + i].setSelected(Boolean.FALSE);
 			refresherAnalysisQueue.add(newAnalyses[previousRowCount + i]);
 		}
@@ -339,6 +347,11 @@ public class AnalysisTableModel extends AbstractTableModel {
 		Analysis[] f = new Analysis[selection.size()];
 		return selection.toArray(f);
 	}
+
+	public String getProcessName(Analysis analysis) {
+		DecoratedAnalysis decoratedAnalysis = decoratedAnalyses.get(analysis);
+		return decoratedAnalysis == null ? null : decoratedAnalysis.getProcessName();
+	}
 	
 	protected void showSavedAnalysis(boolean show) {
 		if (show)
@@ -400,6 +413,9 @@ public class AnalysisTableModel extends AbstractTableModel {
 		case DURATION_COLUMN:
 			return a.getDuration();
 
+		case PROCESS_NAME_COLUMN:
+			return a.getProcessName();
+
 		default:
 			break;
 		}
@@ -443,6 +459,9 @@ public class AnalysisTableModel extends AbstractTableModel {
 		case DURATION_COLUMN:
 			s = RSCS.getString("analysis.table.duration.label");
 			break;
+		case PROCESS_NAME_COLUMN:
+			s = RSCS.getString("analysis.table.process.name.label");
+			break;
 		default:
 			s = parameters.getDataFormat().getPropertyLabel(col - COLUMN_COUNT);
 			break;
@@ -455,7 +474,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 		switch (col) {
 		case SELECT_COLUMN:
 			return Boolean.class;
-		case STATUS_COLUMN, STUDY_COLUMN, SAMPLE_COLUMN, DEST_COLUMN:
+		case STATUS_COLUMN, STUDY_COLUMN, SAMPLE_COLUMN, DEST_COLUMN, PROCESS_NAME_COLUMN:
 			return String.class;
 		case ANALYSIS_COLUMN:
 			return Analysis.class;
@@ -468,7 +487,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 	}
 
 	public boolean isCellEditable(int row, int col) {
-		if ( isEditableEnable && ((col == SELECT_COLUMN) || (col == SAMPLE_COLUMN))) {
+		if ( isEditableEnable && ((col == SELECT_COLUMN) || (col == SAMPLE_COLUMN) || (col == PROCESS_NAME_COLUMN))) {
 			return true;
 		}
 		return false;
@@ -512,6 +531,10 @@ public class AnalysisTableModel extends AbstractTableModel {
 		} else if (col == SAMPLE_COLUMN) {
 			a.setSample((String) value);
 			refreshEPimsDataForRow(row);
+			fireTableCellUpdated(row, col);
+		} else if (col == PROCESS_NAME_COLUMN) {
+			String processName = value == null ? null : value.toString().trim();
+			a.setProcessName(processName == null || processName.isEmpty() ? null : processName);
 			fireTableCellUpdated(row, col);
 		}
 	}

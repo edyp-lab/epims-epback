@@ -230,6 +230,10 @@ public class AnalysisPane extends JPanel implements TableModelListener, Property
 		return new Analysis[0];
 	}
 
+	public String getProcessName(Analysis analysis) {
+		return model == null ? null : model.getProcessName(analysis);
+	}
+
 	private void updateTotalNbrAnalyses(int count) {
 		String msg = RSCS.getString("analysis.total.nbr");
 		Object[] args = { count };

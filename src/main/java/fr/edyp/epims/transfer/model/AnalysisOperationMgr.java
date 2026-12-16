@@ -42,20 +42,18 @@ public class AnalysisOperationMgr {
    private static final ResourceBundle RSCS = ResourceBundle.getBundle("fr.edyp.epims.transfer.gui.Resources", Locale.getDefault());
       
    private final BackupParameters parameters;
-   private final String processName;
    
    public AnalysisOperationMgr(BackupParameters params) {
-      this(params, null);
-   }
-
-   public AnalysisOperationMgr(BackupParameters params, String processName) {
       parameters = params;
-      this.processName = processName;
    }
    
    public void transfer(Analysis a)throws BackupException {
+     transfer(a, null);
+   }
+
+   public void transfer(Analysis a, String processName)throws BackupException {
      if(parameters.getTransferMode() == BackupParameters.TRANSFER_COPY_MODE)
-       copy(a);
+       copy(a, processName);
      else {
        if(!(a instanceof NemsAnalysis))// Nems special case: zip is already suppressed, and source files must not be suppressed
          parameters.getDataFormat().getFileTransfertManager().clean(a);
@@ -63,6 +61,10 @@ public class AnalysisOperationMgr {
    }
    
   public void copy(Analysis a) throws BackupException {
+	  copy(a, null);
+  }
+
+  private void copy(Analysis a, String processName) throws BackupException {
 	  StopWatch stopWatch = new Slf4JStopWatch("analysis.transfert");
     logger.info(" Copie de {}", a.getName());
     verifyParameter(a);
@@ -80,7 +82,7 @@ public class AnalysisOperationMgr {
     }
     logger.debug("Copy Done, set analysis Saved");
     // Comment for tests
-    createPimsObjects(a);
+    createPimsObjects(a, processName);
     stopWatch.lap("analysis.transfert.copy");
     parameters.getEPimsDataProvider().getAnalysisStatus(a,parameters);
     stopWatch.stop();
@@ -114,7 +116,7 @@ public class AnalysisOperationMgr {
   
 
   
-  private void createPimsObjects(Analysis a) throws BackupException{
+  private void createPimsObjects(Analysis a, String processName) throws BackupException{
 
     logger.debug(" createPimsObjects {}", a.getName());
     

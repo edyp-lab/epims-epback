@@ -34,6 +34,7 @@ import fr.edyp.epims.json.*;
 import fr.edyp.epims.json.AcquisitionFileDescriptorJson;
 import fr.edyp.epims.json.AcquisitionFileMessageJson;
 import fr.edyp.epims.json.AcquisitionProcessQueueMessageJson;
+import fr.edyp.epims.transfer.gui.DecoratedAnalysis;
 import fr.edyp.epims.transfer.preferences.EPBackPreferences;
 import fr.edyp.epims.transfer.preferences.PreferencesKeys;
 import fr.edyp.epims.transfer.task.AcquisitionServices;
@@ -210,7 +211,7 @@ public class WSSystemDataProvider implements IEPSystemDataProvider {
 			success = AcquisitionServices.createAcquisition(acqFileMessage);
 		} else {
 			String resolvedProcessName = processName.trim();
-			if ("STUDY".equalsIgnoreCase(resolvedProcessName)) {
+			if (DecoratedAnalysis.STUDY_PROCESS.equalsIgnoreCase(resolvedProcessName)) {
 				if (a.getSample() == null || a.getSample().isBlank()) {
 					throw new BackupException("Unable to resolve STUDY for process without an analysis sample");
 				}
