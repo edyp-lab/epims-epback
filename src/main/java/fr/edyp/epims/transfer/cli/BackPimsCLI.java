@@ -56,7 +56,7 @@ public class BackPimsCLI {
 			throw new BackupException("Échec de connexion au serveur ePims: " + task.getTaskError());
 		}
 
-		return transferAnalysis(analysisParam, parameters, cliArgs.getProcessName());
+		return transferAnalysis(analysisParam, parameters, cliArgs.getProcessNames());
 	}
 
 	public static InstrumentConfiguration validateSingleInstrumentConfig(Map<String, InstrumentConfiguration> instrumentsConfig) throws BackupException {
@@ -88,17 +88,32 @@ public class BackPimsCLI {
 			throw new BackupException("Le nom de fichier d'analyse (-f) ne peut pas être vide.");
 		}
 		cliArgs.setFilename(cliArgs.getFilename().trim());
-		if (cliArgs.getProcessName() != null) {
-			cliArgs.setProcessName(cliArgs.getProcessName().trim());
-		}
+		cliArgs.setProcessNames(normalizeProcessNames(cliArgs.getProcessNames()));
 		return cliArgs;
+	}
+
+	private static List<String> normalizeProcessNames(List<String> processNames) {
+		List<String> normalizedProcessNames = new ArrayList<>();
+		if (processNames != null) {
+			for (String processName : processNames) {
+				if (processName != null) {
+					for (String name : processName.split(",")) {
+						String trimmedName = name.trim();
+						if (!trimmedName.isEmpty()) {
+							normalizedProcessNames.add(trimmedName);
+						}
+					}
+				}
+			}
+		}
+		return normalizedProcessNames;
 	}
 
 	public static boolean transferAnalysis(String analysisParam, BackupParameters parameters) throws BackupException {
 		return transferAnalysis(analysisParam, parameters, null);
 	}
 
-	public static boolean transferAnalysis(String analysisParam, BackupParameters parameters, String processName) throws BackupException {
+	public static boolean transferAnalysis(String analysisParam, BackupParameters parameters, List<String> processNames) throws BackupException {
 		Analysis targetAnalysis = findAnalysis(analysisParam, parameters);
 		if (targetAnalysis == null) {
 			throw new BackupException("Analyse non trouvée pour le paramètre: " + analysisParam);
@@ -124,7 +139,7 @@ public class BackPimsCLI {
 
 		logger.info("Démarrage du transfert de l'analyse '{}' vers '{}'...", targetAnalysis.getName(), dest);
 		AnalysisOperationMgr operationMgr = new AnalysisOperationMgr(parameters);
-		operationMgr.transfer(targetAnalysis, processName);
+		operationMgr.transfer(targetAnalysis, processNames);
 		logger.info("Transfert terminé avec succès pour l'analyse '{}'.", targetAnalysis.getName());
 
 		try {

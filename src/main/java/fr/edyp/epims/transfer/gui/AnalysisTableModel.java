@@ -348,9 +348,9 @@ public class AnalysisTableModel extends AbstractTableModel {
 		return selection.toArray(f);
 	}
 
-	public String getProcessName(Analysis analysis) {
+	public List<String> getProcessNames(Analysis analysis) {
 		DecoratedAnalysis decoratedAnalysis = decoratedAnalyses.get(analysis);
-		return decoratedAnalysis == null ? null : decoratedAnalysis.getProcessName();
+		return decoratedAnalysis == null ? null : decoratedAnalysis.getProcessNames();
 	}
 	
 	protected void showSavedAnalysis(boolean show) {
@@ -414,7 +414,7 @@ public class AnalysisTableModel extends AbstractTableModel {
 			return a.getDuration();
 
 		case PROCESS_NAME_COLUMN:
-			return a.getProcessName();
+			return a.getProcessNames() == null || a.getProcessNames().isEmpty() ? null : String.join(", ", a.getProcessNames());
 
 		default:
 			break;
@@ -533,8 +533,8 @@ public class AnalysisTableModel extends AbstractTableModel {
 			refreshEPimsDataForRow(row);
 			fireTableCellUpdated(row, col);
 		} else if (col == PROCESS_NAME_COLUMN) {
-			String processName = value == null ? null : value.toString().trim();
-			a.setProcessName(processName == null || processName.isEmpty() ? null : processName);
+			List<String> processNames = value == null ? List.of() : Arrays.stream(value.toString().split(",")).map(String::trim).filter(processName -> !processName.isEmpty()).toList();
+			a.setProcessNames(processNames.isEmpty() ? null : processNames);
 			fireTableCellUpdated(row, col);
 		}
 	}

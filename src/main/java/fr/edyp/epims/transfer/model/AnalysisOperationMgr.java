@@ -21,6 +21,7 @@
  */
 package fr.edyp.epims.transfer.model;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -51,9 +52,9 @@ public class AnalysisOperationMgr {
      transfer(a, null);
    }
 
-   public void transfer(Analysis a, String processName)throws BackupException {
+   public void transfer(Analysis a, List<String> processNames)throws BackupException {
      if(parameters.getTransferMode() == BackupParameters.TRANSFER_COPY_MODE)
-       copy(a, processName);
+       copy(a, processNames);
      else {
        if(!(a instanceof NemsAnalysis))// Nems special case: zip is already suppressed, and source files must not be suppressed
          parameters.getDataFormat().getFileTransfertManager().clean(a);
@@ -64,7 +65,7 @@ public class AnalysisOperationMgr {
 	  copy(a, null);
   }
 
-  private void copy(Analysis a, String processName) throws BackupException {
+  private void copy(Analysis a, List<String> processNames) throws BackupException {
 	  StopWatch stopWatch = new Slf4JStopWatch("analysis.transfert");
     logger.info(" Copie de {}", a.getName());
     verifyParameter(a);
@@ -82,7 +83,7 @@ public class AnalysisOperationMgr {
     }
     logger.debug("Copy Done, set analysis Saved");
     // Comment for tests
-    createPimsObjects(a, processName);
+    createPimsObjects(a, processNames);
     stopWatch.lap("analysis.transfert.copy");
     parameters.getEPimsDataProvider().getAnalysisStatus(a,parameters);
     stopWatch.stop();
@@ -116,12 +117,12 @@ public class AnalysisOperationMgr {
   
 
   
-  private void createPimsObjects(Analysis a, String processName) throws BackupException{
+  private void createPimsObjects(Analysis a, List<String> processNames) throws BackupException{
 
     logger.debug(" createPimsObjects {}", a.getName());
     
   	String spectroName = parameters.getInstrumentName();  	   
-  	parameters.getEPimsDataProvider().createAcquisitionAndFilesFor(a, spectroName, processName);
+	parameters.getEPimsDataProvider().createAcquisitionAndFilesFor(a, spectroName, processNames);
   }
      
    

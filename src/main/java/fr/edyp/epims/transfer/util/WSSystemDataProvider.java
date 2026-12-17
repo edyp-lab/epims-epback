@@ -24,8 +24,10 @@ package fr.edyp.epims.transfer.util;
 import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -175,7 +177,7 @@ public class WSSystemDataProvider implements IEPSystemDataProvider {
 	}
 
 	@Override
-	public void createAcquisitionAndFilesFor(Analysis a, String instrumentName, String processName) throws BackupException {
+	public void createAcquisitionAndFilesFor(Analysis a, String instrumentName, List<String> processNames) throws BackupException {
 		SampleJson splDesc = null;
 		if (a.getType() == Analysis.AnalysisType.RESEARCH) {
 			splDesc = AcquisitionServices.getSampleJson(a.getSample());
@@ -207,20 +209,29 @@ public class WSSystemDataProvider implements IEPSystemDataProvider {
 		acqFileMessage.setSampleDescriptor(splDesc);
 
 		boolean success;
-		if (processName == null || processName.isBlank()) {
+		List<String> resolvedProcessNames = new ArrayList<>();
+		if (processNames != null) {
+			for (String processName : processNames) {
+				if (processName == null || processName.isBlank()) {
+					continue;
+				}
+				String resolvedProcessName = processName.trim();
+				if (DecoratedAnalysis.STUDY_PROCESS.equalsIgnoreCase(resolvedProcessName)) {
+					if (a.getSample() == null || a.getSample().isBlank()) {
+						throw new BackupException("Unable to resolve STUDY for process without an analysis sample");
+					}
+					resolvedProcessName = getStudyNameFor(a.getSample());
+					if (resolvedProcessName == null || resolvedProcessName.isBlank()) {
+						throw new BackupException("Unable to resolve STUDY for process for analysis sample ");
+					}
+				}
+				resolvedProcessNames.add(resolvedProcessName);
+			}
+		}
+		if (resolvedProcessNames.isEmpty()) {
 			success = AcquisitionServices.createAcquisition(acqFileMessage);
 		} else {
-			String resolvedProcessName = processName.trim();
-			if (DecoratedAnalysis.STUDY_PROCESS.equalsIgnoreCase(resolvedProcessName)) {
-				if (a.getSample() == null || a.getSample().isBlank()) {
-					throw new BackupException("Unable to resolve STUDY for process without an analysis sample");
-				}
-				resolvedProcessName = getStudyNameFor(a.getSample());
-				if (resolvedProcessName == null || resolvedProcessName.isBlank()) {
-					throw new BackupException("Unable to resolve STUDY for process for analysis sample ");
-				}
-			}
-			success = AcquisitionServices.createAcquisition(new AcquisitionProcessQueueMessageJson(acqFileMessage, resolvedProcessName));
+			success = AcquisitionServices.createAcquisition(new AcquisitionProcessQueueMessageJson(acqFileMessage, resolvedProcessNames));
 		}
 		if (!success ) {
 			logger.debug("Error saving Acquisition");

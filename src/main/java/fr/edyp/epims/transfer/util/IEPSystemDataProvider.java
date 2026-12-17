@@ -17,6 +17,7 @@
 package fr.edyp.epims.transfer.util;
 
 import java.io.File;
+import java.util.List;
 
 import fr.edyp.epims.transfer.model.Analysis;
 import fr.edyp.epims.transfer.model.BackupException;
@@ -92,7 +93,8 @@ public interface IEPSystemDataProvider {
 	 */
   void createAcquisitionAndFilesFor(Analysis a, String instrumentName) throws BackupException;
 
-	default void createAcquisitionAndFilesFor(Analysis a, String instrumentName, String processName) throws BackupException {
+	/** Create acquisition objects with the optional process configurations to schedule. */
+	default void createAcquisitionAndFilesFor(Analysis a, String instrumentName, List<String> processNames) throws BackupException {
 		createAcquisitionAndFilesFor(a, instrumentName);
 	}
 

@@ -246,8 +246,8 @@ public class BackPimsApp extends JFrame implements Backup {
 		return analysisPane.getSelectedAnalysis();
 	}
 
-	public String getProcessName(Analysis analysis) {
-		return analysisPane.getProcessName(analysis);
+	public List<String> getProcessNames(Analysis analysis) {
+		return analysisPane.getProcessNames(analysis);
 	}
 
 	public void transferBegin() {

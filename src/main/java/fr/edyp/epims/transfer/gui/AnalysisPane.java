@@ -230,8 +230,8 @@ public class AnalysisPane extends JPanel implements TableModelListener, Property
 		return new Analysis[0];
 	}
 
-	public String getProcessName(Analysis analysis) {
-		return model == null ? null : model.getProcessName(analysis);
+	public List<String> getProcessNames(Analysis analysis) {
+		return model == null ? null : model.getProcessNames(analysis);
 	}
 
 	private void updateTotalNbrAnalyses(int count) {

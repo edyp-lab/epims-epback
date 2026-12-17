@@ -49,8 +49,10 @@ public class BackPimsCLITest extends TestCase {
 	public void testParseAnalysisParam() throws Exception {
 		assertEquals("MyAnalysis.raw", BackPimsCLI.parseAnalysisParam(new String[]{"-f", "MyAnalysis.raw"}));
 		assertEquals("C:/path/MyAnalysis.raw", BackPimsCLI.parseAnalysisParam(new String[]{"-f", "C:/path/MyAnalysis.raw"}));
-		assertEquals("ProcessA", BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-process", "ProcessA"}).getProcessName());
-		assertEquals("STUDY", BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-p", "STUDY"}).getProcessName());
+		assertEquals(List.of("ProcessA"), BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-process", "ProcessA"}).getProcessNames());
+		assertEquals(List.of("STUDY"), BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-p", "STUDY"}).getProcessNames());
+		assertEquals(Arrays.asList("ProcessA", "STUDY_PROCESS"), BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-p", "ProcessA", "STUDY_PROCESS"}).getProcessNames());
+		assertEquals(Arrays.asList("ProcessA", "STUDY_PROCESS"), BackPimsCLI.parseArgs(new String[]{"-f", "MyAnalysis.raw", "-p", "ProcessA,STUDY_PROCESS"}).getProcessNames());
 
 		try {
 			BackPimsCLI.parseAnalysisParam(new String[]{"MyAnalysis"});
@@ -168,8 +170,8 @@ public class BackPimsCLITest extends TestCase {
 		TestDataProvider testDataProvider = new TestDataProvider(mockAnalysis, Analysis.ANALYSIS_OK_MASK, "C:/epims_dest/Sample_01");
 		BackupParameters params = createTestParameters(mockAnalysis, testDataProvider);
 
-		assertTrue(BackPimsCLI.transferAnalysis(tempFile.getAbsolutePath(), params, "ProcessA"));
-		assertEquals("ProcessA", testDataProvider.processName);
+		assertTrue(BackPimsCLI.transferAnalysis(tempFile.getAbsolutePath(), params, List.of("ProcessA")));
+		assertEquals(List.of("ProcessA"), testDataProvider.processNames.get(0));
 	}
 
 	public void testTransferUsesProcessNameForEachTransfer() throws Exception {
@@ -178,10 +180,10 @@ public class BackPimsCLITest extends TestCase {
 		BackupParameters params = createTestParameters(mockAnalysis, testDataProvider);
 		AnalysisOperationMgr operationMgr = new AnalysisOperationMgr(params);
 
-		operationMgr.transfer(mockAnalysis, "ProcessA");
-		operationMgr.transfer(mockAnalysis, "ProcessB");
+		operationMgr.transfer(mockAnalysis, List.of("ProcessA"));
+		operationMgr.transfer(mockAnalysis, List.of("ProcessB"));
 
-		assertEquals(Arrays.asList("ProcessA", "ProcessB"), testDataProvider.processNames);
+		assertEquals(Arrays.asList(List.of("ProcessA"), List.of("ProcessB")), testDataProvider.processNames);
 	}
 
 	public void testTransferAnalysisAlreadyExists() throws Exception {
@@ -386,8 +388,7 @@ public class BackPimsCLITest extends TestCase {
 		private final int statusToReturn;
 		private final String destToReturn;
 		public boolean transferCalled = false;
-		public String processName;
-		public List<String> processNames = new ArrayList<>();
+		public List<List<String>> processNames = new ArrayList<>();
 
 		public TestDataProvider(Analysis analysis, int statusToReturn, String destToReturn) {
 			this.analysis = analysis;
@@ -435,9 +436,8 @@ public class BackPimsCLITest extends TestCase {
 		}
 
 		@Override
-		public void createAcquisitionAndFilesFor(Analysis a, String instrumentName, String processName) throws BackupException {
-			this.processName = processName;
-			processNames.add(processName);
+		public void createAcquisitionAndFilesFor(Analysis a, String instrumentName, List<String> processNames) throws BackupException {
+			this.processNames.add(processNames);
 		}
 
 		@Override

@@ -19,6 +19,7 @@ package fr.edyp.epims.transfer.gui;
 import java.io.File;
 import java.io.FileFilter;
 import java.util.Date;
+import java.util.List;
 
 import fr.edyp.epims.transfer.model.Analysis;
 import fr.edyp.epims.transfer.model.DataFormat;
@@ -32,7 +33,7 @@ public class DecoratedAnalysis implements Analysis {
 	private final Analysis analysis;
 	private Boolean isSelected;
 	private String displayedDestinationPath;
-	private String processName;
+	private List<String> processNames;
 	private int row;
 	
 
@@ -73,12 +74,12 @@ public class DecoratedAnalysis implements Analysis {
 		this.displayedDestinationPath = displayedDestinationPath;
 	}
 
-	public String getProcessName() {
-		return processName;
+	public List<String> getProcessNames() {
+		return processNames;
 	}
 
-	public void setProcessName(String processName) {
-		this.processName = processName;
+	public void setProcessNames(List<String> processNames) {
+		this.processNames = processNames;
 	}
 
 
